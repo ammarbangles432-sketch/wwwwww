@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoDM Pro - انسٹاگرام آٹومیشن</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            direction: rtl;
+            background: linear-gradient(135deg, #1e1e2f, #2a2a40);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .card {
+            max-width: 550px;
+            width: 100%;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(12px);
+            border-radius: 32px;
+            padding: 30px;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #f97316, #ffb347);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .sub {
+            font-size: 1rem;
+            opacity: 0.8;
+            margin-bottom: 30px;
+        }
+
+        .price-box {
+            background: #00000030;
+            border-radius: 24px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .price {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: #f97316;
+        }
+
+        .price small {
+            font-size: 1rem;
+            color: #ccc;
+        }
+
+        .features {
+            text-align: right;
+            margin: 20px 0;
+            background: #ffffff10;
+            padding: 15px;
+            border-radius: 20px;
+        }
+
+        .features li {
+            margin: 12px 0;
+            list-style: none;
+            padding-right: 25px;
+            position: relative;
+        }
+
+        .features li::before {
+            content: "✅";
+            position: absolute;
+            right: 0;
+        }
+
+        button {
+            background: #f97316;
+            border: none;
+            color: white;
+            font-size: 1.3rem;
+            font-weight: bold;
+            padding: 14px 30px;
+            border-radius: 40px;
+            width: 100%;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 15px;
+        }
+
+        button:hover {
+            background: #ff8c42;
+            transform: scale(0.98);
+        }
+
+        .status-box {
+            margin-top: 25px;
+            background: #0f0f1f;
+            border-radius: 20px;
+            padding: 15px;
+            border-right: 5px solid #f97316;
+            text-align: right;
+        }
+
+        .eligible {
+            color: #4ade80;
+            font-weight: bold;
+        }
+
+        .not-eligible {
+            color: #f87171;
+        }
+
+        .reset-link {
+            margin-top: 20px;
+            font-size: 0.8rem;
+            opacity: 0.6;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .footer {
+            font-size: 0.7rem;
+            margin-top: 25px;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>🤖 AutoDM Pro</h1>
+    <div class="sub">Instagram DMs خودکار جواب + بکنگ سسٹم</div>
+
+    <div class="price-box">
+        <div class="price">$50 <small>/ ماہانہ</small></div>
+        <p>ایک بار سبسکرائب کریں اور ہمیشہ استعمال کریں*</p>
+        <small>*جب تک سبسکرپشن ایکٹو ہے</small>
+    </div>
+
+    <div class="features">
+        <ul>
+            <li>🤖 AI سے چلنے والے خودکار DMs جوابات</li>
+            <li>📅 خودکار بکنگ (Google Calendar انٹیگریشن)</li>
+            <li>📊 صارفین کی تفصیلی رپورٹس</li>
+            <li>🔒 Meta Official API - مکمل محفوظ</li>
+        </ul>
+    </div>
+
+    <!-- یہ وہ جگہ ہے جہاں سبسکرپشن کی حیثیت دکھے گی -->
+    <div class="status-box" id="statusBox">
+        <span id="statusText">🔄 لوڈ ہو رہا ہے...</span>
+    </div>
+
+    <button id="buyBtn">✨ ابھی خریديں ✨</button>
+
+    <div class="reset-link" id="resetBtn">[ ری سیٹ کریں / لاگ آؤٹ ]</div>
+    <div class="footer">
+        ⚡ یہ ایک ڈیمو ہے۔ اصلی ادائیگی کے لیے Stripe سے منسلک کیا جا سکتا ہے۔
+    </div>
+</div>
+
+<script>
+    // === یہ سارا نظام LocalStorage استعمال کرتا ہے ===
+    // آپ چاہیں تو بعد میں اسے بیک اینڈ سے بدل سکتے ہیں
+
+    const STORAGE_KEY = "autodm_subscription";
+
+    // چیک کرتا ہے کہ صارف نے سبسکرپشن خریدی ہے یا نہیں
+    function isSubscribed() {
+        const data = localStorage.getItem(STORAGE_KEY);
+        if (!data) return false;
+        try {
+            const sub = JSON.parse(data);
+            // چیک کریں کہ تاریخ ختم نہیں ہوئی (مثلاً 30 دن بعد)
+            const now = new Date().getTime();
+            return sub.active && (sub.expiry > now);
+        } catch(e) {
+            return false;
+        }
+    }
+
+    // سبسکرپشن ایکٹو کرتا ہے (فرضی ادائیگی کے بعد)
+    function activateSubscription() {
+        const expiry = new Date();
+        expiry.setDate(expiry.getDate() + 30);  // 30 دن کی سبسکرپشن
+        const subscription = {
+            active: true,
+            purchaseDate: new Date().getTime(),
+            expiry: expiry.getTime(),
+            plan: "monthly_50"
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(subscription));
+        updateUI();
+        alert("🎉 مبارک ہو! آپ نے سبسکرپشن خرید لی۔\nاب آپ AutoDM Pro استعمال کر سکتے ہیں۔");
+    }
+
+    // سبسکرپشن منسوخ / ری سیٹ
+    function resetSubscription() {
+        localStorage.removeItem(STORAGE_KEY);
+        updateUI();
+        alert("🔄 سبسکرپشن ری سیٹ کر دی گئی۔ اب آپ Eligible نہیں ہیں۔");
+    }
+
+    // UI کو اپ ڈیٹ کرتا ہے
+    function updateUI() {
+        const statusDiv = document.getElementById("statusText");
+        const buyBtn = document.getElementById("buyBtn");
+
+        if (isSubscribed()) {
+            const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+            const expiryDate = new Date(data.expiry);
+            statusDiv.innerHTML = `✅ آپ <span class="eligible">ایلیجیبل (Eligible)</span> ہیں!<br>
+                                    🗓️ سبسکرپشن ختم ہوگی: ${expiryDate.toLocaleDateString()}<br>
+                                    🤖 اب آپ کا سافٹ ویئر فعال ہے۔`;
+            buyBtn.textContent = "✅ سبسکرپشن ایکٹو ہے";
+            buyBtn.disabled = true;
+            buyBtn.style.opacity = "0.6";
+        } else {
+            statusDiv.innerHTML = `❌ آپ <span class="not-eligible">ایلیجیبل نہیں</span> ہیں۔<br>
+                                    براہ کرم $50 میں سبسکرپشن خریدیں۔`;
+            buyBtn.textContent = "💰 ابھی خریدیں ($50/ماہ)";
+            buyBtn.disabled = false;
+            buyBtn.style.opacity = "1";
+        }
+    }
+
+    // خریداری کا عمل (یہاں فرضی ادائیگی، لیکن آپ اصلی Stripe لگا سکتے ہیں)
+    function handlePurchase() {
+        if (isSubscribed()) {
+            alert("آپ پہلے سے سبسکرائب ہیں!");
+            return;
+        }
+
+        // اصلی منصوبہ: یہاں Stripe Checkout کھلے گا
+        // اس ڈیمو میں ہم صارف سے پوچھ رہے ہیں
+        const confirmBuy = confirm("کیا آپ واقعی $50/month کی سبسکرپشن خریدنا چاہتے ہیں؟\n(یہ ایک ڈیمو ہے، کوئی پیسے نہیں کٹیں گے)");
+        if (confirmBuy) {
+            // کامیاب ادائیگی کے بعد
+            activateSubscription();
+        }
+    }
+
+    // ایونٹس کو جوڑنا
+    document.getElementById("buyBtn").addEventListener("click", handlePurchase);
+    document.getElementById("resetBtn").addEventListener("click", resetSubscription);
+
+    // صفحہ کھلتے ہی UI چیک کریں
+    updateUI();
+</script>
+</body>
+</html>
